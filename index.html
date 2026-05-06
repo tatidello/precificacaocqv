@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Calculadora · Confeiteira que Vende</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --caramelo: #C05A28;
+    --caramelo-light: #E8813A;
+    --cream: #FDF6EE;
+    --cream-dark: #F5E8D6;
+    --brown-dark: #3D1F0A;
+    --brown-mid: #7A4020;
+    --green-dark: #1A6B3A;
+    --green-light: #2E9B56;
+    --yellow: #C68A00;
+    --red: #C0392B;
+    --text: #2C1A0E;
+    --text-soft: #7A5C42;
+    --border: #E0C9B0;
+    --white: #FFFAF5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
+  .header { background: var(--brown-dark); padding: 20px 20px 16px; text-align: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 12px rgba(61,31,10,0.25); }
+  .header-brand { font-family: 'Playfair Display', serif; color: var(--cream); font-size: 13px; letter-spacing: 2.5px; text-transform: uppercase; opacity: 0.7; margin-bottom: 4px; }
+  .header-title { font-family: 'Playfair Display', serif; color: var(--white); font-size: 20px; font-weight: 700; }
+  .tabs { display: flex; background: var(--brown-dark); padding: 0 16px; gap: 4px; }
+  .tab { flex: 1; padding: 10px 8px; text-align: center; font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.5); border-bottom: 3px solid transparent; cursor: pointer; letter-spacing: 0.5px; text-transform: uppercase; }
+  .tab.active { color: var(--caramelo-light); border-bottom-color: var(--caramelo-light); }
+  .panel { display: none; padding: 20px 16px; }
+  .panel.active { display: block; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--caramelo); margin-bottom: 6px; }
+  .section-sub { font-size: 12px; color: var(--text-soft); margin-bottom: 20px; line-height: 1.5; }
+  .card { background: var(--white); border-radius: 12px; border: 1px solid var(--border); padding: 16px; margin-bottom: 12px; }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .card-name { font-weight: 600; font-size: 15px; color: var(--text); }
+  .card-detail { font-size: 12px; color: var(--text-soft); }
+  .card-price { font-weight: 600; font-size: 14px; color: var(--caramelo); }
+  .card-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .btn-sm { padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+  .btn-edit { background: var(--cream-dark); color: var(--brown-mid); }
+  .btn-delete { background: #FDECEA; color: var(--red); }
+  .form-group { margin-bottom: 14px; }
+  .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-soft); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .form-input { width: 100%; padding: 11px 14px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 15px; font-family: 'DM Sans', sans-serif; color: var(--text); background: var(--white); outline: none; -webkit-appearance: none; }
+  .form-input:focus { border-color: var(--caramelo); }
+  .form-row { display: flex; gap: 10px; }
+  .form-row .form-group { flex: 1; }
+  .radio-group { display: flex; gap: 8px; }
+  .radio-opt { flex: 1; padding: 9px 8px; border: 1.5px solid var(--border); border-radius: 8px; text-align: center; font-size: 13px; font-weight: 500; cursor: pointer; color: var(--text-soft); }
+  .radio-opt.selected { border-color: var(--caramelo); background: #FDF0E6; color: var(--caramelo); font-weight: 600; }
+  .btn-primary { width: 100%; padding: 14px; background: var(--caramelo); color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; font-family: 'DM Sans', sans-serif; cursor: pointer; margin-top: 4px; }
+  .btn-primary:active { background: var(--brown-mid); }
+  .btn-secondary { width: 100%; padding: 12px; background: var(--cream-dark); color: var(--brown-mid); border: none; border-radius: 10px; font-size: 14px; font-weight: 600; font-family: 'DM Sans', sans-serif; cursor: pointer; margin-top: 8px; }
+  .empty { text-align: center; padding: 32px 20px; color: var(--text-soft); }
+  .empty-icon { font-size: 36px; margin-bottom: 10px; }
+  .empty-text { font-size: 14px; line-height: 1.5; }
+  .add-form { background: var(--white); border-radius: 12px; border: 1.5px dashed var(--caramelo); padding: 16px; margin-bottom: 16px; display: none; }
+  .add-form.open { display: block; }
+  .add-form-title { font-weight: 600; font-size: 14px; color: var(--caramelo); margin-bottom: 14px; }
+  .search-box { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; font-family: 'DM Sans', sans-serif; color: var(--text); background: var(--white); outline: none; margin-bottom: 12px; }
+  .search-box:focus { border-color: var(--caramelo); }
+  .ing-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: var(--cream); border-radius: 8px; margin-bottom: 6px; }
+  .ing-item-left { flex: 1; }
+  .ing-item-name { font-size: 14px; font-weight: 500; }
+  .ing-item-unit { font-size: 12px; color: var(--text-soft); }
+  .ing-item-right { display: flex; align-items: center; gap: 8px; }
+  .ing-qty { width: 70px; padding: 6px 8px; border: 1.5px solid var(--border); border-radius: 6px; font-size: 14px; text-align: center; font-family: 'DM Sans', sans-serif; outline: none; }
+  .ing-qty:focus { border-color: var(--caramelo); }
+  .ing-remove { background: none; border: none; color: var(--text-soft); font-size: 18px; cursor: pointer; padding: 2px 4px; }
+  .thermo-card { border-radius: 16px; padding: 24px 20px; text-align: center; margin-bottom: 16px; }
+  .thermo-card.green-dark { background: linear-gradient(135deg, #1A6B3A, #2E9B56); }
+  .thermo-card.green { background: linear-gradient(135deg, #2E9B56, #45B36B); }
+  .thermo-card.yellow { background: linear-gradient(135deg, #C68A00, #E0A000); }
+  .thermo-card.red { background: linear-gradient(135deg, #C0392B, #E74C3C); }
+  .thermo-card.neutral { background: linear-gradient(135deg, #7A5C42, #9B7A5A); }
+  .thermo-emoji { font-size: 40px; margin-bottom: 8px; }
+  .thermo-label { color: white; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; opacity: 0.85; margin-bottom: 4px; }
+  .thermo-cmv { color: white; font-family: 'Playfair Display', serif; font-size: 48px; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+  .thermo-cmv-label { color: white; font-size: 12px; opacity: 0.8; margin-bottom: 16px; }
+  .thermo-message { color: white; font-size: 14px; font-weight: 500; line-height: 1.4; background: rgba(0,0,0,0.15); border-radius: 8px; padding: 10px 14px; }
+  .result-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .result-row:last-child { border-bottom: none; }
+  .result-label { font-size: 13px; color: var(--text-soft); }
+  .result-value { font-size: 14px; font-weight: 600; color: var(--text); }
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: flex-end; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--white); border-radius: 20px 20px 0 0; padding: 24px 20px 40px; width: 100%; max-height: 90vh; overflow-y: auto; }
+  .modal-title { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--caramelo); margin-bottom: 16px; }
+  .modal-close { float: right; background: none; border: none; font-size: 22px; color: var(--text-soft); cursor: pointer; margin-top: -4px; }
+  .insumo-selector-item { display: flex; align-items: center; padding: 10px 12px; border-radius: 8px; margin-bottom: 6px; background: var(--cream); cursor: pointer; gap: 10px; }
+  .insumo-selector-item.selected { background: #FDF0E6; border: 1.5px solid var(--caramelo); }
+  .insumo-selector-check { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 11px; color: white; flex-shrink: 0; }
+  .insumo-selector-item.selected .insumo-selector-check { background: var(--caramelo); border-color: var(--caramelo); }
+  .insumo-selector-name { font-size: 14px; font-weight: 500; flex: 1; }
+  .insumo-selector-price { font-size: 12px; color: var(--text-soft); }
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; margin-left: 6px; }
+  .pill-g { background: #E8F5EE; color: var(--green-dark); }
+  .pill-un { background: #FDF0E6; color: var(--caramelo); }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--brown-dark); color: white; padding: 10px 20px; border-radius: 30px; font-size: 13px; font-weight: 500; z-index: 999; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
+  .toast.show { opacity: 1; }
+  .tip-box { background: #FDF0E6; border-left: 3px solid var(--caramelo); border-radius: 0 8px 8px 0; padding: 10px 14px; font-size: 13px; color: var(--brown-mid); line-height: 1.5; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-brand">Método</div>
+  <div class="header-title">Confeiteira que Vende</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" id="tab-insumos" onclick="switchTab('insumos')">🛒 Insumos</div>
+  <div class="tab" id="tab-receitas" onclick="switchTab('receitas')">🍰 Receitas</div>
+</div>
+
+<!-- PAINEL INSUMOS -->
+<div class="panel active" id="panel-insumos">
+  <p class="section-title">Meus Insumos</p>
+  <p class="section-sub">Cadastre ingredientes e embalagens uma vez. Eles ficam salvos para todas as suas receitas.</p>
+
+  <div class="add-form" id="form-insumo">
+    <div class="add-form-title">➕ Novo insumo</div>
+    <div class="form-group">
+      <label class="form-label">Nome do insumo</label>
+      <input class="form-input" id="ins-nome" placeholder="Ex: Leite condensado, Caixinha..." />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Preço pago (R$)</label>
+        <input class="form-input" id="ins-preco" type="number" inputmode="decimal" placeholder="0,00" step="0.01" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Quantidade total</label>
+        <input class="form-input" id="ins-qtd" type="number" inputmode="decimal" placeholder="Ex: 395" step="0.01" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Unidade de medida</label>
+      <div class="radio-group">
+        <div class="radio-opt selected" id="radio-ins-g" onclick="selectUnidade('g')">⚖️ Gramas</div>
+        <div class="radio-opt" id="radio-ins-un" onclick="selectUnidade('un')">🔢 Unidades</div>
+      </div>
+    </div>
+    <div class="tip-box">💡 Preço + frete juntos? Some tudo e coloque o total aqui. O frete já fica embutido no custo do insumo.</div>
+    <button class="btn-primary" onclick="salvarInsumo()">Salvar insumo</button>
+    <button class="btn-secondary" onclick="fecharFormInsumo()">Cancelar</button>
+  </div>
+
+  <button class="btn-primary" onclick="abrirFormInsumo(null)" id="btn-add-insumo" style="margin-bottom:16px">+ Adicionar insumo</button>
+
+  <div class="tip-box">
+    💡 <strong>Sacada para quem tem muitas variações:</strong> Cadastre seu produto base (ex: bem casado de doce de leite) como insumo com o custo por unidade. Nas variações de embalagem, use ele como ingrediente e só adicione a embalagem nova.
+  </div>
+
+  <input class="search-box" id="busca-insumo" placeholder="🔍 Buscar insumo..." oninput="renderInsumos()" />
+  <div id="lista-insumos"></div>
+</div>
+
+<!-- PAINEL RECEITAS -->
+<div class="panel" id="panel-receitas">
+  <p class="section-title">Minhas Receitas</p>
+  <p class="section-sub">Calcule o preço de cada produto e veja se você está tendo lucro ou pagando para trabalhar.</p>
+
+  <div class="add-form" id="form-receita">
+    <div class="add-form-title" id="form-receita-title">🍰 Nova receita</div>
+
+    <div class="form-group">
+      <label class="form-label">Nome do produto</label>
+      <input class="form-input" id="rec-nome" placeholder="Ex: Bem casado tradicional..." />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Ingredientes e embalagens</label>
+      <button class="btn-secondary" style="margin-bottom:8px;margin-top:0" onclick="abrirSeletorInsumos()">+ Selecionar insumos</button>
+      <div class="tip-box">💡 <strong>Variação de embalagem?</strong> Selecione o produto base como ingrediente e adicione só a embalagem nova. Sem refazer tudo.</div>
+      <div id="ing-selecionados"></div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Tipo de rendimento</label>
+      <div class="radio-group">
+        <div class="radio-opt selected" id="radio-rec-un" onclick="selectRendimento('un')">🔢 Unidades</div>
+        <div class="radio-opt" id="radio-rec-g" onclick="selectRendimento('g')">⚖️ Gramas</div>
+      </div>
+    </div>
+
+    <div id="tip-rendimento-g" class="tip-box" style="display:none">
+      💡 Use gramas para recheios e massas. Depois salve como insumo para usar em outras receitas.
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" id="label-rendimento">Rendimento (unidades)</label>
+        <input class="form-input" id="rec-rendimento" type="number" inputmode="numeric" placeholder="Ex: 30" oninput="calcularPreview()" />
+      </div>
+      <div class="form-group" id="grupo-preco">
+        <label class="form-label">Preço que cobra (R$)</label>
+        <input class="form-input" id="rec-preco" type="number" inputmode="decimal" placeholder="Ex: 5,90" step="0.01" oninput="calcularPreview()" />
+      </div>
+    </div>
+
+    <div id="preview-thermo" style="display:none;margin-bottom:12px"></div>
+
+    <button class="btn-primary" onclick="salvarReceita()">Salvar receita</button>
+    <button class="btn-secondary" onclick="fecharFormReceita()">Cancelar</button>
+  </div>
+
+  <button class="btn-primary" onclick="abrirFormReceita(null)" id="btn-add-receita" style="margin-bottom:16px">+ Nova receita</button>
+  <div id="lista-receitas"></div>
+</div>
+
+<!-- MODAL SELETOR -->
+<div class="modal-overlay" id="modal-insumos">
+  <div class="modal">
+    <button class="modal-close" onclick="fecharSeletor()">✕</button>
+    <div class="modal-title">Selecionar insumos</div>
+    <input class="search-box" id="busca-modal" placeholder="🔍 Buscar..." oninput="renderSeletor()" />
+    <div id="lista-seletor"></div>
+    <button class="btn-primary" onclick="confirmarSeletor()" style="margin-top:12px">Confirmar seleção</button>
+  </div>
+</div>
+
+<!-- MODAL DETALHE -->
+<div class="modal-overlay" id="modal-detalhe">
+  <div class="modal">
+    <button class="modal-close" onclick="fecharDetalhe()">✕</button>
+    <div id="detalhe-conteudo"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STORAGE ──────────────────────────────────────────────
+function getInsumos() {
+  try { return JSON.parse(localStorage.getItem('cqv_insumos') || '[]'); } catch(e) { return []; }
+}
+function setInsumos(v) { localStorage.setItem('cqv_insumos', JSON.stringify(v)); }
+function getReceitas() {
+  try { return JSON.parse(localStorage.getItem('cqv_receitas') || '[]'); } catch(e) { return []; }
+}
+function setReceitas(v) { localStorage.setItem('cqv_receitas', JSON.stringify(v)); }
+
+// ── STATE ────────────────────────────────────────────────
+var unidadeIns = 'g';
+var rendTipo = 'un';
+var editInsId = null;
+var editRecId = null;
+var ingsAtivos = {};
+var ingsSeletorTemp = {};
+
+// ── TOAST ────────────────────────────────────────────────
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 2400);
+}
+
+// ── TABS ─────────────────────────────────────────────────
+function switchTab(tab) {
+  document.getElementById('tab-insumos').classList.toggle('active', tab === 'insumos');
+  document.getElementById('tab-receitas').classList.toggle('active', tab === 'receitas');
+  document.getElementById('panel-insumos').classList.toggle('active', tab === 'insumos');
+  document.getElementById('panel-receitas').classList.toggle('active', tab === 'receitas');
+  if (tab === 'insumos') renderInsumos();
+  if (tab === 'receitas') renderReceitas();
+}
+
+// ── INSUMOS ──────────────────────────────────────────────
+function selectUnidade(u) {
+  unidadeIns = u;
+  document.getElementById('radio-ins-g').classList.toggle('selected', u === 'g');
+  document.getElementById('radio-ins-un').classList.toggle('selected', u === 'un');
+}
+
+function abrirFormInsumo(id) {
+  editInsId = id;
+  document.getElementById('form-insumo').classList.add('open');
+  document.getElementById('btn-add-insumo').style.display = 'none';
+  if (id) {
+    var ins = getInsumos().filter(function(i) { return i.id === id; })[0];
+    document.getElementById('ins-nome').value = ins.nome;
+    document.getElementById('ins-preco').value = ins.preco;
+    document.getElementById('ins-qtd').value = ins.qtd;
+    selectUnidade(ins.unidade);
+  } else {
+    document.getElementById('ins-nome').value = '';
+    document.getElementById('ins-preco').value = '';
+    document.getElementById('ins-qtd').value = '';
+    selectUnidade('g');
+  }
+}
+
+function fecharFormInsumo() {
+  document.getElementById('form-insumo').classList.remove('open');
+  document.getElementById('btn-add-insumo').style.display = 'block';
+  editInsId = null;
+}
+
+function salvarInsumo() {
+  var nome = document.getElementById('ins-nome').value.trim();
+  var preco = parseFloat(document.getElementById('ins-preco').value);
+  var qtd = parseFloat(document.getElementById('ins-qtd').value);
+  if (!nome || isNaN(preco) || isNaN(qtd) || preco <= 0 || qtd <= 0) {
+    showToast('Preencha todos os campos!'); return;
+  }
+  var lista = getInsumos();
+  if (editInsId) {
+    for (var i = 0; i < lista.length; i++) {
+      if (lista[i].id === editInsId) {
+        lista[i].nome = nome; lista[i].preco = preco; lista[i].qtd = qtd; lista[i].unidade = unidadeIns;
+        break;
+      }
+    }
+  } else {
+    lista.push({ id: Date.now().toString(), nome: nome, preco: preco, qtd: qtd, unidade: unidadeIns });
+  }
+  setInsumos(lista);
+  fecharFormInsumo();
+  renderInsumos();
+  showToast('Insumo salvo!');
+}
+
+function excluirInsumo(id) {
+  if (!confirm('Excluir este insumo?')) return;
+  setInsumos(getInsumos().filter(function(i) { return i.id !== id; }));
+  renderInsumos();
+  showToast('Insumo removido');
+}
+
+function renderInsumos() {
+  var busca = (document.getElementById('busca-insumo').value || '').toLowerCase();
+  var lista = getInsumos().filter(function(i) { return i.nome.toLowerCase().indexOf(busca) >= 0; });
+  lista.sort(function(a, b) { return a.nome.toLowerCase().localeCompare(b.nome.toLowerCase(), 'pt-BR'); });
+  var el = document.getElementById('lista-insumos');
+  if (!lista.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">🛒</div><div class="empty-text">Nenhum insumo cadastrado ainda.<br>Adicione ingredientes e embalagens.</div></div>';
+    return;
+  }
+  var html = '';
+  for (var i = 0; i < lista.length; i++) {
+    var ins = lista[i];
+    var cpu = ins.preco / ins.qtd;
+    var pillCls = ins.unidade === 'g' ? 'pill-g' : 'pill-un';
+    html += '<div class="card">';
+    html += '<div class="card-header">';
+    html += '<div><div class="card-name">' + ins.nome + ' <span class="pill ' + pillCls + '">' + ins.unidade + '</span></div>';
+    html += '<div class="card-detail">R$ ' + ins.preco.toFixed(2) + ' por ' + ins.qtd + ins.unidade + ' &middot; R$ ' + cpu.toFixed(4) + '/' + ins.unidade + '</div></div>';
+    html += '<div class="card-price">R$ ' + ins.preco.toFixed(2) + '</div></div>';
+    html += '<div class="card-actions">';
+    html += '<button class="btn-sm btn-edit" onclick="abrirFormInsumo(\'' + ins.id + '\')">✏️ Editar</button>';
+    html += '<button class="btn-sm btn-delete" onclick="excluirInsumo(\'' + ins.id + '\')">🗑️ Excluir</button>';
+    html += '</div></div>';
+  }
+  el.innerHTML = html;
+}
+
+// ── RECEITAS ─────────────────────────────────────────────
+function selectRendimento(tipo) {
+  rendTipo = tipo;
+  document.getElementById('radio-rec-un').classList.toggle('selected', tipo === 'un');
+  document.getElementById('radio-rec-g').classList.toggle('selected', tipo === 'g');
+  var isG = tipo === 'g';
+  document.getElementById('label-rendimento').textContent = isG ? 'Rendimento (gramas)' : 'Rendimento (unidades)';
+  document.getElementById('rec-rendimento').placeholder = isG ? 'Ex: 3600' : 'Ex: 30';
+  document.getElementById('grupo-preco').style.display = isG ? 'none' : '';
+  document.getElementById('tip-rendimento-g').style.display = isG ? 'block' : 'none';
+  calcularPreview();
+}
+
+function abrirFormReceita(id) {
+  editRecId = id;
+  ingsAtivos = {};
+  document.getElementById('form-receita').classList.add('open');
+  document.getElementById('btn-add-receita').style.display = 'none';
+  document.getElementById('preview-thermo').style.display = 'none';
+  if (id) {
+    var rec = getReceitas().filter(function(r) { return r.id === id; })[0];
+    document.getElementById('rec-nome').value = rec.nome;
+    document.getElementById('rec-rendimento').value = rec.rendimento;
+    document.getElementById('rec-preco').value = rec.preco || '';
+    document.getElementById('form-receita-title').textContent = '✏️ Editar receita';
+    selectRendimento(rec.rendTipo || 'un');
+    for (var i = 0; i < rec.ingredientes.length; i++) {
+      ingsAtivos[rec.ingredientes[i].insumoId] = rec.ingredientes[i].qtd;
+    }
+  } else {
+    document.getElementById('rec-nome').value = '';
+    document.getElementById('rec-rendimento').value = '';
+    document.getElementById('rec-preco').value = '';
+    document.getElementById('form-receita-title').textContent = '🍰 Nova receita';
+    selectRendimento('un');
+  }
+  renderIngsSelecionados();
+}
+
+function fecharFormReceita() {
+  document.getElementById('form-receita').classList.remove('open');
+  document.getElementById('btn-add-receita').style.display = 'block';
+  editRecId = null;
+  ingsAtivos = {};
+}
+
+function renderIngsSelecionados() {
+  var el = document.getElementById('ing-selecionados');
+  var insumos = getInsumos();
+  var ids = Object.keys(ingsAtivos);
+  if (!ids.length) {
+    el.innerHTML = '<div style="font-size:13px;color:var(--text-soft);margin-bottom:8px">Nenhum insumo selecionado ainda.</div>';
+    return;
+  }
+  var html = '';
+  for (var i = 0; i < ids.length; i++) {
+    var id = ids[i];
+    var ins = null;
+    for (var j = 0; j < insumos.length; j++) { if (insumos[j].id === id) { ins = insumos[j]; break; } }
+    if (!ins) continue;
+    var label = ins.unidade === 'g' ? 'gramas usadas' : 'unidades usadas';
+    html += '<div class="ing-item">';
+    html += '<div class="ing-item-left"><div class="ing-item-name">' + ins.nome + '</div><div class="ing-item-unit">' + label + '</div></div>';
+    html += '<div class="ing-item-right">';
+    html += '<input class="ing-qty" type="number" inputmode="decimal" value="' + (ingsAtivos[id] || '') + '" placeholder="' + ins.unidade + '" data-id="' + id + '" onchange="updateIngQtd(this)" />';
+    html += '<button class="ing-remove" onclick="removeIng(\'' + id + '\')">✕</button>';
+    html += '</div></div>';
+  }
+  el.innerHTML = html;
+}
+
+function updateIngQtd(el) {
+  var id = el.getAttribute('data-id');
+  ingsAtivos[id] = parseFloat(el.value) || 0;
+  calcularPreview();
+}
+
+function removeIng(id) {
+  delete ingsAtivos[id];
+  renderIngsSelecionados();
+  calcularPreview();
+}
+
+function calcularCustoTotal() {
+  var insumos = getInsumos();
+  var total = 0;
+  var ids = Object.keys(ingsAtivos);
+  for (var i = 0; i < ids.length; i++) {
+    var id = ids[i];
+    var qtd = ingsAtivos[id];
+    if (!qtd) continue;
+    for (var j = 0; j < insumos.length; j++) {
+      if (insumos[j].id === id) {
+        total += (insumos[j].preco / insumos[j].qtd) * qtd;
+        break;
+      }
+    }
+  }
+  return total;
+}
+
+function calcularPreview() {
+  var rendimento = parseFloat(document.getElementById('rec-rendimento').value) || 0;
+  var el = document.getElementById('preview-thermo');
+  if (!rendimento) { el.style.display = 'none'; return; }
+  var custoTotal = calcularCustoTotal();
+  if (rendTipo === 'g') {
+    var cpg = rendimento > 0 ? custoTotal / rendimento : 0;
+    el.style.display = 'block';
+    el.innerHTML = buildThermoGramas(custoTotal, cpg, rendimento);
+    return;
+  }
+  var preco = parseFloat(document.getElementById('rec-preco').value) || 0;
+  if (!preco) { el.style.display = 'none'; return; }
+  var cpu = rendimento > 0 ? custoTotal / rendimento : 0;
+  var cmv = preco > 0 ? (cpu / preco) * 100 : 0;
+  el.style.display = 'block';
+  el.innerHTML = buildThermo(cmv, cpu, preco, true);
+}
+
+function buildThermo(cmv, cpu, preco, mini) {
+  var cls, emoji, label, msg;
+  if (cmv <= 25) { cls='green-dark'; emoji='🟢'; label='Excelente'; msg='Seu preço garante ótima margem de lucro!'; }
+  else if (cmv <= 30) { cls='green'; emoji='🟢'; label='Bom'; msg='Seu preço está saudável. Continue assim!'; }
+  else if (cmv <= 35) { cls='yellow'; emoji='🟡'; label='Ponto de atenção'; msg='Sua margem está apertada. Considere ajustar o preço.'; }
+  else { cls='red'; emoji='🔴'; label='Prejuízo'; msg='Você está pagando para trabalhar. Revise seu preço urgente!'; }
+  var html = '<div class="thermo-card ' + cls + '">';
+  html += '<div class="thermo-emoji">' + emoji + '</div>';
+  html += '<div class="thermo-label">' + label + '</div>';
+  html += '<div class="thermo-cmv">' + cmv.toFixed(1) + '%</div>';
+  html += '<div class="thermo-cmv-label">CMV — Custo sobre o preço de venda</div>';
+  html += '<div class="thermo-message">' + msg + '</div></div>';
+  if (!mini) {
+    html += '<div class="card"><div class="result-row"><span class="result-label">Custo de produção/un.</span><span class="result-value">R$ ' + cpu.toFixed(4) + '</span></div>';
+    html += '<div class="result-row"><span class="result-label">Preço que você cobra</span><span class="result-value">R$ ' + parseFloat(preco).toFixed(2) + '</span></div>';
+    html += '<div class="result-row"><span class="result-label">CMV</span><span class="result-value">' + cmv.toFixed(1) + '%</span></div></div>';
+  }
+  return html;
+}
+
+function buildThermoGramas(custoTotal, cpg, rendimento) {
+  var html = '<div class="thermo-card neutral">';
+  html += '<div class="thermo-emoji">⚖️</div>';
+  html += '<div class="thermo-label">Preparação base</div>';
+  html += '<div class="thermo-cmv">R$ ' + cpg.toFixed(4) + '</div>';
+  html += '<div class="thermo-cmv-label">custo por grama &middot; total ' + rendimento + 'g</div>';
+  html += '<div class="thermo-message">Custo total: R$ ' + custoTotal.toFixed(2) + '<br>Salve como insumo para usar em outras receitas.</div>';
+  html += '</div>';
+  return html;
+}
+
+function salvarReceita() {
+  var nome = document.getElementById('rec-nome').value.trim();
+  var rendimento = parseFloat(document.getElementById('rec-rendimento').value);
+  var preco = rendTipo === 'g' ? 0 : parseFloat(document.getElementById('rec-preco').value);
+  if (!nome || isNaN(rendimento) || rendimento <= 0) { showToast('Preencha todos os campos!'); return; }
+  if (rendTipo === 'un' && (isNaN(preco) || preco <= 0)) { showToast('Preencha o preço que você cobra!'); return; }
+  var ingredientes = [];
+  var ids = Object.keys(ingsAtivos);
+  for (var i = 0; i < ids.length; i++) {
+    if (ingsAtivos[ids[i]] > 0) ingredientes.push({ insumoId: ids[i], qtd: ingsAtivos[ids[i]] });
+  }
+  var lista = getReceitas();
+  var obj = { nome: nome, rendimento: rendimento, rendTipo: rendTipo, preco: preco, ingredientes: ingredientes };
+  if (editRecId) {
+    for (var i = 0; i < lista.length; i++) {
+      if (lista[i].id === editRecId) { obj.id = editRecId; lista[i] = obj; break; }
+    }
+  } else {
+    obj.id = Date.now().toString();
+    lista.push(obj);
+  }
+  setReceitas(lista);
+  fecharFormReceita();
+  renderReceitas();
+  showToast('Receita salva!');
+}
+
+function excluirReceita(id) {
+  if (!confirm('Excluir esta receita?')) return;
+  setReceitas(getReceitas().filter(function(r) { return r.id !== id; }));
+  renderReceitas();
+  showToast('Receita removida');
+}
+
+function renderReceitas() {
+  var lista = getReceitas();
+  var el = document.getElementById('lista-receitas');
+  if (!lista.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">🍰</div><div class="empty-text">Nenhuma receita cadastrada ainda.<br>Adicione seu primeiro produto.</div></div>';
+    return;
+  }
+  var insumos = getInsumos();
+  var html = '';
+  for (var r = 0; r < lista.length; r++) {
+    var rec = lista[r];
+    var custoTotal = 0;
+    for (var i = 0; i < rec.ingredientes.length; i++) {
+      var ing = rec.ingredientes[i];
+      for (var j = 0; j < insumos.length; j++) {
+        if (insumos[j].id === ing.insumoId) { custoTotal += (insumos[j].preco / insumos[j].qtd) * ing.qtd; break; }
+      }
+    }
+    var isG = rec.rendTipo === 'g';
+    var cpu = rec.rendimento > 0 ? custoTotal / rec.rendimento : 0;
+    var cmv = (!isG && rec.preco > 0) ? (cpu / rec.preco) * 100 : 0;
+    var cor, emoji, label, valorDisplay, detalhe;
+    if (isG) {
+      cor = '#7A5C42'; emoji = '⚖️'; label = 'Base';
+      valorDisplay = 'R$ ' + cpu.toFixed(4);
+      detalhe = 'Preparação base &middot; ' + rec.rendimento + 'g &middot; R$ ' + cpu.toFixed(4) + '/g';
+    } else if (cmv <= 25) { cor='#1A6B3A'; emoji='🟢'; label='Excelente'; valorDisplay=cmv.toFixed(1)+'%'; detalhe='R$ '+rec.preco.toFixed(2)+'/un &middot; '+rec.rendimento+' unidades'; }
+    else if (cmv <= 30) { cor='#2E9B56'; emoji='🟢'; label='Bom'; valorDisplay=cmv.toFixed(1)+'%'; detalhe='R$ '+rec.preco.toFixed(2)+'/un &middot; '+rec.rendimento+' unidades'; }
+    else if (cmv <= 35) { cor='#C68A00'; emoji='🟡'; label='Atenção'; valorDisplay=cmv.toFixed(1)+'%'; detalhe='R$ '+rec.preco.toFixed(2)+'/un &middot; '+rec.rendimento+' unidades'; }
+    else { cor='#C0392B'; emoji='🔴'; label='Prejuízo'; valorDisplay=cmv.toFixed(1)+'%'; detalhe='R$ '+rec.preco.toFixed(2)+'/un &middot; '+rec.rendimento+' unidades'; }
+    html += '<div class="card"><div class="card-header"><div>';
+    html += '<div class="card-name">' + rec.nome + '</div>';
+    html += '<div class="card-detail">' + detalhe + '</div></div>';
+    html += '<div style="text-align:right"><div style="font-size:20px;font-weight:700;color:' + cor + '">' + valorDisplay + '</div>';
+    html += '<div style="font-size:11px;color:' + cor + ';font-weight:600">' + emoji + ' ' + label + '</div></div></div>';
+    html += '<div class="card-actions">';
+    html += '<button class="btn-sm btn-edit" style="flex:1" onclick="verDetalhe(\'' + rec.id + '\')">📊 Ver detalhes</button>';
+    html += '<button class="btn-sm btn-edit" onclick="abrirFormReceita(\'' + rec.id + '\')">✏️</button>';
+    html += '<button class="btn-sm btn-delete" onclick="excluirReceita(\'' + rec.id + '\')">🗑️</button>';
+    html += '</div></div>';
+  }
+  el.innerHTML = html;
+}
+
+// ── SELETOR ──────────────────────────────────────────────
+function abrirSeletorInsumos() {
+  ingsSeletorTemp = {};
+  var ids = Object.keys(ingsAtivos);
+  for (var i = 0; i < ids.length; i++) ingsSeletorTemp[ids[i]] = ingsAtivos[ids[i]];
+  document.getElementById('modal-insumos').classList.add('open');
+  document.getElementById('busca-modal').value = '';
+  renderSeletor();
+}
+
+function fecharSeletor() { document.getElementById('modal-insumos').classList.remove('open'); }
+
+function renderSeletor() {
+  var busca = document.getElementById('busca-modal').value.toLowerCase();
+  var insumos = getInsumos().filter(function(i) { return i.nome.toLowerCase().indexOf(busca) >= 0; });
+  var el = document.getElementById('lista-seletor');
+  if (!insumos.length) { el.innerHTML = '<div class="empty"><div class="empty-text">Nenhum insumo encontrado.</div></div>'; return; }
+  var html = '';
+  for (var i = 0; i < insumos.length; i++) {
+    var ins = insumos[i];
+    var sel = ingsSeletorTemp.hasOwnProperty(ins.id);
+    html += '<div class="insumo-selector-item' + (sel ? ' selected' : '') + '" onclick="toggleSeletor(\'' + ins.id + '\')">';
+    html += '<div class="insumo-selector-check">' + (sel ? '✓' : '') + '</div>';
+    html += '<div class="insumo-selector-name">' + ins.nome + '</div>';
+    html += '<div class="insumo-selector-price">R$ ' + ins.preco.toFixed(2) + ' / ' + ins.qtd + ins.unidade + '</div>';
+    html += '</div>';
+  }
+  el.innerHTML = html;
+}
+
+function toggleSeletor(id) {
+  if (ingsSeletorTemp.hasOwnProperty(id)) delete ingsSeletorTemp[id];
+  else ingsSeletorTemp[id] = 0;
+  renderSeletor();
+}
+
+function confirmarSeletor() {
+  var ids = Object.keys(ingsSeletorTemp);
+  for (var i = 0; i < ids.length; i++) {
+    if (!ingsAtivos.hasOwnProperty(ids[i])) ingsAtivos[ids[i]] = 0;
+  }
+  var aIds = Object.keys(ingsAtivos);
+  for (var i = 0; i < aIds.length; i++) {
+    if (!ingsSeletorTemp.hasOwnProperty(aIds[i])) delete ingsAtivos[aIds[i]];
+  }
+  fecharSeletor();
+  renderIngsSelecionados();
+  calcularPreview();
+}
+
+// ── DETALHE ──────────────────────────────────────────────
+function verDetalhe(id) {
+  var rec = getReceitas().filter(function(r) { return r.id === id; })[0];
+  var insumos = getInsumos();
+  var custoTotal = 0;
+  var detalhes = [];
+  for (var i = 0; i < rec.ingredientes.length; i++) {
+    var ing = rec.ingredientes[i];
+    for (var j = 0; j < insumos.length; j++) {
+      if (insumos[j].id === ing.insumoId) {
+        var custo = (insumos[j].preco / insumos[j].qtd) * ing.qtd;
+        custoTotal += custo;
+        detalhes.push({ nome: insumos[j].nome, qtd: ing.qtd, unidade: insumos[j].unidade, custo: custo });
+        break;
+      }
+    }
+  }
+  var isG = rec.rendTipo === 'g';
+  var cpu = rec.rendimento > 0 ? custoTotal / rec.rendimento : 0;
+  var cmv = (!isG && rec.preco > 0) ? (cpu / rec.preco) * 100 : 0;
+  var thermoHTML = isG ? buildThermoGramas(custoTotal, cpu, rec.rendimento) : buildThermo(cmv, cpu, rec.preco, false);
+  var composicao = '';
+  for (var i = 0; i < detalhes.length; i++) {
+    var d = detalhes[i];
+    composicao += '<div class="result-row"><span class="result-label">' + d.nome + ' (' + d.qtd + d.unidade + ')</span><span class="result-value">R$ ' + d.custo.toFixed(4) + '</span></div>';
+  }
+  var unLabel = isG ? 'g' : ' un.';
+  var html = '<div style="font-family:\'Playfair Display\',serif;font-size:20px;color:var(--caramelo);margin-bottom:16px">' + rec.nome + '</div>';
+  html += thermoHTML;
+  html += '<div class="card" style="margin-top:12px">';
+  html += '<div style="font-weight:600;font-size:14px;margin-bottom:10px;color:var(--text-soft);text-transform:uppercase;letter-spacing:0.5px">Composição</div>';
+  html += composicao;
+  html += '<div class="result-row" style="border-top:2px solid var(--border);margin-top:4px"><span class="result-label" style="font-weight:600">Custo total (' + rec.rendimento + unLabel + ')</span><span class="result-value" style="color:var(--caramelo)">R$ ' + custoTotal.toFixed(2) + '</span></div>';
+  html += '</div>';
+  if (isG) {
+    html += '<button class="btn-primary" style="margin-top:12px" onclick="salvarComoInsumo(\'' + rec.id + '\')">💾 Salvar como insumo</button>';
+  }
+  document.getElementById('detalhe-conteudo').innerHTML = html;
+  document.getElementById('modal-detalhe').classList.add('open');
+}
+
+function fecharDetalhe() { document.getElementById('modal-detalhe').classList.remove('open'); }
+
+function salvarComoInsumo(recId) {
+  var rec = getReceitas().filter(function(r) { return r.id === recId; })[0];
+  var insumos = getInsumos();
+  var custoTotal = 0;
+  for (var i = 0; i < rec.ingredientes.length; i++) {
+    var ing = rec.ingredientes[i];
+    for (var j = 0; j < insumos.length; j++) {
+      if (insumos[j].id === ing.insumoId) { custoTotal += (insumos[j].preco / insumos[j].qtd) * ing.qtd; break; }
+    }
+  }
+  var nomeIns = rec.nome + ' (preparação)';
+  var jaExiste = false;
+  for (var i = 0; i < insumos.length; i++) {
+    if (insumos[i].nome === nomeIns) {
+      if (!confirm('Já existe um insumo com esse nome. Deseja atualizar?')) return;
+      insumos[i].preco = custoTotal; insumos[i].qtd = rec.rendimento; insumos[i].unidade = 'g';
+      jaExiste = true; break;
+    }
+  }
+  if (!jaExiste) insumos.push({ id: Date.now().toString(), nome: nomeIns, preco: custoTotal, qtd: rec.rendimento, unidade: 'g' });
+  setInsumos(insumos);
+  fecharDetalhe();
+  showToast('Salvo como insumo! Use em outras receitas.');
+}
+
+// ── INIT ─────────────────────────────────────────────────
+renderInsumos();
+</script>
+</body>
+</html>
