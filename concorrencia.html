@@ -30,7 +30,7 @@ button[aria-pressed=true]{background:var(--w)!important;color:#fff!important;bor
 <style>
 header{background:var(--w);color:#fff;padding:28px 0 26px}header h1{font-size:36px}header p{margin-top:8px;color:#F6E4DC}
 h2{font-size:28px;color:var(--w);margin-top:40px}h2+p{margin-top:10px}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.chips button{text-align:left}.ex p{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.card small+small{margin-top:6px}.seg button{min-height:46px;border:1.5px solid #C99F8B;border-radius:8px;background:#fff;padding:4px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.chips button{text-align:left}#abas button{font-size:15px}.ex p{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.card small+small{margin-top:6px}.seg button{min-height:46px;border:1.5px solid #C99F8B;border-radius:8px;background:#fff;padding:4px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .c{padding:16px 0;border-top:1px solid var(--line)}.c p{font-weight:700;margin-bottom:10px}
 ol{margin:14px 0 0;padding-left:24px}ol li{margin-top:8px}ol li::marker{font-weight:800;color:var(--w)}
 .card p+small,.card small+p{margin-top:4px}.card small+p{margin-top:16px}
@@ -40,6 +40,7 @@ ol{margin:14px 0 0;padding-left:24px}ol li{margin-top:8px}ol li::marker{font-wei
 <h2>Seja cliente por um dia</h2>
 <ol><li>Mande mensagem como se fosse uma cliente.</li><li>Leia o menu como quem vai comprar.</li><li>Cuidado com as frases, para não ficar óbvio que você é confeiteira.</li><li>Se possível, compre a degustação. Assim você analisa o atendimento e o produto.</li></ol>
 <h2>O atendimento dela</h2>
+<p>Toque em cada concorrente para preencher. Cada uma tem as suas próprias respostas.</p>
 <div class="seg" id="abas" style="margin-top:16px" role="group" aria-label="Concorrentes"></div>
 <label for="nome">Qual confeitaria você está analisando?</label><input id="nome" placeholder="Nome ou perfil">
 <div class="q">Quanto tempo ela demorou para responder?</div><div class="chips" data-r="tempo" role="group" aria-label="Quanto tempo ela demorou para responder?">Na hora|Até 1 hora|No mesmo dia|No dia seguinte ou depois|Não respondeu</div>
@@ -96,7 +97,7 @@ const quem=(o,q)=>C.filter((_,i)=>o.c[i]===q),conta=q=>C.map((c,i)=>[c,S.l.filte
 const uni=a=>[...new Set(a)],plano=()=>{const L=conta('Ela').map(x=>x[0]);return{nao:uni([...S.l.flatMap(o=>o.f),...L.filter(c=>C.indexOf(c)>2)]),bas:L.filter(c=>C.indexOf(c)<3),sim:conta('Eu').map(x=>x[0]).filter(c=>!L.includes(c)),falha:uni(S.l.flatMap(brecha))}};
 function draw(){
  const o=S.l[S.a],eu=quem(o,'Eu'),ela=quem(o,'Ela');
- document.querySelectorAll('[data-a]').forEach((b,i)=>{b.textContent=nm(i).replace('Concorrente ','Nº ');b.setAttribute('aria-pressed',i===S.a)});
+ document.querySelectorAll('[data-a]').forEach((b,i)=>{b.textContent=nm(i);b.setAttribute('aria-pressed',i===S.a)});
  document.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',o.c[b.dataset.c]===b.dataset.v));
  document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',o.r[b.dataset.k]===b.dataset.t));document.querySelectorAll('[data-x]').forEach(b=>b.setAttribute('aria-pressed',o.f.includes(b.dataset.x)));$('bdeg').hidden=o.r.deg!=='Sim';$('bpos').hidden=o.r.pos!=='Sim';
  const br=brecha(o);put('oBre',br.length?[['Onde ela falha, você ganha'],...br.map(t=>[t,'s'])]:[[Object.values(o.r).some(Boolean)?'Até aqui, o atendimento dela não deixou brecha.':'Marque as respostas e veja onde você pode atender melhor.']]);
