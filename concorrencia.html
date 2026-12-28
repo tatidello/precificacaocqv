@@ -30,21 +30,38 @@ button[aria-pressed=true]{background:var(--w)!important;color:#fff!important;bor
 <style>
 header{background:var(--w);color:#fff;padding:28px 0 26px}header h1{font-size:36px}header p{margin-top:8px;color:#F6E4DC}
 h2{font-size:28px;color:var(--w);margin-top:40px}h2+p{margin-top:10px}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.seg button{min-height:46px;border:1.5px solid #C99F8B;border-radius:8px;background:#fff;padding:4px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.chips button{text-align:left}.card small+small{margin-top:6px}.seg button{min-height:46px;border:1.5px solid #C99F8B;border-radius:8px;background:#fff;padding:4px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .c{padding:16px 0;border-top:1px solid var(--line)}.c p{font-weight:700;margin-bottom:10px}
 ol{margin:14px 0 0;padding-left:24px}ol li{margin-top:8px}ol li::marker{font-weight:800;color:var(--w)}
 .card p+small,.card small+p{margin-top:4px}.card small+p{margin-top:16px}
 </style></head><body>
-<header><div class="wrap"><h1>Você e a Concorrência</h1><p>Analise até três confeiteiras da sua região. Fica guardado neste celular.</p></div></header>
+<header><div class="wrap"><h1>Você e a Concorrência</h1><p>Analise o atendimento de até três concorrentes e defina as suas estratégias para 2027. Fica guardado neste celular.</p></div></header>
 <main class="wrap" style="padding-bottom:56px">
 <h2>Seja cliente por um dia</h2>
-<ol><li>Mande mensagem e marque quanto tempo ela leva para responder.</li><li>Leia o cardápio como quem vai comprar.</li><li>Espere para ver se ela volta a falar com você.</li><li>Se puder, compre a degustação e fotografe a embalagem.</li><li>Olhe os posts do último mês dela.</li></ol>
-<h2>O que você descobriu?</h2>
+<ol><li>Mande mensagem como se fosse uma cliente.</li><li>Leia o menu como quem vai comprar.</li><li>Cuidado com as perguntas, para não ficar claro que você é concorrente.</li><li>Se possível, compre a degustação. Assim você analisa o atendimento e o produto.</li></ol>
+<h2>O atendimento dela</h2>
 <div class="seg" id="abas" style="margin-top:16px" role="group" aria-label="Concorrentes"></div>
-<label for="nome">Quem você está analisando?</label><input id="nome" placeholder="Nome ou perfil">
-<label for="tempo">Quanto tempo ela levou para responder?</label><input id="tempo" placeholder="Ex.: 2 horas">
+<label for="nome">Qual confeitaria você está analisando?</label><input id="nome" placeholder="Nome ou perfil">
+<div class="q">Quanto tempo ela demorou para responder?</div><div class="chips" data-r="tempo" role="group" aria-label="Quanto tempo ela demorou para responder?">Na hora|Até 1 hora|No mesmo dia|No dia seguinte ou depois|Não respondeu</div>
+<div class="q">Ela perguntou a data do evento e o que você precisava, para personalizar o atendimento?</div><div class="chips" data-r="perg" role="group" aria-label="Ela perguntou a data do evento e o que você precisava, para personalizar o atendimento?">Sim|Mais ou menos|Não</div>
+<div class="q">Como ela mandou as informações?</div><div class="chips" data-r="menu" role="group" aria-label="Como ela mandou as informações?">Em um menu organizado|Soltas, com fotos na conversa|Não mandou</div>
+<div class="q">Depois do orçamento, ela te levou para o próximo passo, como a degustação?</div><div class="chips" data-r="prox" role="group" aria-label="Depois do orçamento, ela te levou para o próximo passo, como a degustação?">Sim|Não</div>
+<h2>A degustação</h2>
+<div class="q">Você fez a degustação?</div><div class="chips" data-r="deg" role="group" aria-label="Você fez a degustação?">Sim|Não</div>
+<div id="bdeg">
+<div class="q">Ela foi gratuita ou paga?</div><div class="chips" data-r="pago" role="group" aria-label="Ela foi gratuita ou paga?">Gratuita|Paga</div>
+<div class="q">Ela entrega ou você precisa retirar?</div><div class="chips" data-r="ent" role="group" aria-label="Ela entrega ou você precisa retirar?">Entrega|Só retirada|Os dois</div>
+<div class="q">Tem opções de quantidade?</div><div class="chips" data-r="tam" role="group" aria-label="Tem opções de quantidade?">Tamanho único|Várias opções</div>
+<label for="apr">Como era a apresentação?</label><textarea id="apr" placeholder="Caixa, sacola, cartão"></textarea>
+<label for="sab">E os sabores?</label><textarea id="sab"></textarea>
+<div class="q">Ela mandou mensagem depois da degustação?</div><div class="chips" data-r="pos" role="group" aria-label="Ela mandou mensagem depois da degustação?">Sim|Não</div>
+<div id="bpos"><label for="post">Quanto tempo depois?</label><input id="post" placeholder="Ex.: 2 dias"></div>
+<label for="exp">Como foi a experiência no geral?</label><textarea id="exp"></textarea>
+</div>
+<div class="card" id="oBre" aria-live="polite"></div>
+<h2>Você e ela</h2>
 <div class="q">Em cada ponto, quem é melhor?</div><div id="comp"></div>
-<label for="reel">Qual post dela teve mais alcance?</label><input id="reel" placeholder="Ex.: reel do bolo de casamento">
+<label for="reel">No último mês, qual post dela teve mais alcance?</label><input id="reel" placeholder="Ex.: reel do bolo de casamento">
 <label for="faz">O que ela faz que você não faz?</label><textarea id="faz"></textarea>
 <div class="card" id="oUma" aria-live="polite"></div>
 <h2>E você?</h2>
@@ -59,29 +76,34 @@ ol{margin:14px 0 0;padding-left:24px}ol li{margin-top:8px}ol li::marker{font-wei
 <script>
 {
 const $=i=>document.getElementById(i),KEY='concorrencia2027';
-const C=['Responde rápido','Cardápio fácil de entender','Volta a falar depois do orçamento','Sabor','Embalagem e apresentação','Fotos e vídeos','Frequência de postagens','Mostra elogios de clientes'];
-const novo=()=>({a:0,difer:'',l:[0,1,2].map(()=>({c:{}}))});let S=novo();
-const load=o=>{if(o&&Array.isArray(o.l)&&o.l.length===3)S={...novo(),...o}};
+const C=['Responde rápido','Menu fácil de entender','Volta a falar depois do orçamento','Sabor','Embalagem e apresentação','Fotos e vídeos','Frequência de postagens','Mostra elogios de clientes'];
+const novo=()=>({a:0,difer:'',l:[0,1,2].map(()=>({c:{},r:{}}))});let S=novo();
+const load=o=>{if(o&&Array.isArray(o.l)&&o.l.length===3)S={...novo(),...o,l:o.l.map(x=>({...x,c:x.c||{},r:x.r||{}}))}};
 try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 $('abas').innerHTML=[0,1,2].map(i=>`<button data-a="${i}"></button>`).join('');
+document.querySelectorAll('[data-r]').forEach(e=>{e.innerHTML=e.textContent.split('|').map(t=>`<button data-k="${e.dataset.r}" data-t="${t}">${t}</button>`).join('')});
 $('comp').innerHTML=C.map((c,i)=>`<div class="c"><p>${c}</p><div class="seg" role="group" aria-label="${c}">${['Ela','Igual','Eu'].map(x=>`<button data-c="${i}" data-v="${x}">${x}</button>`).join('')}</div></div>`).join('');
 const put=(id,a)=>{const e=$(id);e.replaceChildren(...a.map(([t,c])=>{const p=document.createElement(c==='s'?'small':'p');if(c==='b')p.className='big';if(c==='s')p.style.display='block';p.textContent=t;return p}))};
-const tx=v=>(v||'').trim(),nm=i=>tx(S.l[i].nome)||`Concorrente ${i+1}`,usada=o=>['nome','tempo','reel','faz'].some(k=>tx(o[k]))||Object.values(o.c).some(Boolean);
+const CA=['nome','apr','sab','post','exp','reel','faz'];
+const brecha=o=>{const x=o.r,d=x.deg==='Sim';return[/seguinte|Não/.test(x.tempo||'')&&'Responda no mesmo dia.',/Não|Mais/.test(x.perg||'')&&'Pergunte a data e os detalhes do evento.',/Soltas|Não/.test(x.menu||'')&&'Mande um menu organizado.',x.prox==='Não'&&'Convide para o próximo passo depois do orçamento.',d&&x.tam==='Tamanho único'&&'Ofereça mais de uma opção de degustação.',d&&x.pos==='Não'&&'Mande mensagem depois da degustação.'].filter(Boolean)};
+const tx=v=>(v||'').trim(),nm=i=>tx(S.l[i].nome)||`Concorrente ${i+1}`,usada=o=>CA.some(k=>tx(o[k]))||Object.values(o.r).some(Boolean)||Object.values(o.c).some(Boolean);
 const quem=(o,q)=>C.filter((_,i)=>o.c[i]===q),conta=q=>C.map((c,i)=>[c,S.l.filter(o=>o.c[i]===q).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
 function draw(){
  const o=S.l[S.a],eu=quem(o,'Eu'),ela=quem(o,'Ela');
  document.querySelectorAll('[data-a]').forEach((b,i)=>{b.textContent=nm(i).replace('Concorrente ','Nº ');b.setAttribute('aria-pressed',i===S.a)});
  document.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',o.c[b.dataset.c]===b.dataset.v));
+ document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',o.r[b.dataset.k]===b.dataset.t));$('bdeg').hidden=o.r.deg!=='Sim';$('bpos').hidden=o.r.pos!=='Sim';
+ const br=brecha(o);put('oBre',br.length?[['Onde ela falha, você ganha'],...br.map(t=>[t,'s'])]:[[Object.values(o.r).some(Boolean)?'Até aqui, o atendimento dela não deixou brecha.':'Marque as respostas e veja onde você pode atender melhor.']]);
  put('oUma',eu.length||ela.length?[['Você ganha em'],[eu.length?eu.join(', ')+'.':'Nenhum ponto marcado ainda.','s'],['Ela ganha em'],[ela.length?ela.join(', ')+'.':'Nenhum ponto marcado ainda.','s']]:[['Marque os pontos e veja onde você ganha.']]);
  const E=conta('Eu'),L=conta('Ela'),q=S.l.filter(o=>Object.values(o.c).some(Boolean)).length;
  put('oConc',q?[['Mostre mais'],[E.length?E.filter(x=>x[1]===E[0][1]).slice(0,3).map(x=>x[0]).join(', ')+'.':'Marque em que você é melhor.','s'],['Melhore primeiro'],[L.length?L[0][0]+(L[0][1]>1?`. ${L[0][1]} concorrentes estão na sua frente.`:'.'):'Nada urgente por aqui.','s'],['Não brigue no que ela é forte. Cresça no ponto fraco dela.']]:[['Seu resultado aparece aqui.']]);
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 }
-const CA=['nome','tempo','reel','faz'],fill=()=>{CA.forEach(k=>$(k).value=S.l[S.a][k]||'');$('difer').value=S.difer||''};
+const fill=()=>{CA.forEach(k=>$(k).value=S.l[S.a][k]||'');$('difer').value=S.difer||''};
 document.addEventListener('input',e=>{const i=e.target.id;if(i==='difer')S.difer=e.target.value;else if(CA.includes(i))S.l[S.a][i]=e.target.value;draw()});
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.a){S.a=+d.a;fill()}else if(d.c){const c=S.l[S.a].c;c[d.c]=c[d.c]===d.v?'':d.v}else return;draw()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.a){S.a=+d.a;fill()}else if(d.k){const x=S.l[S.a].r;x[d.k]=x[d.k]===d.t?'':d.t}else if(d.c){const c=S.l[S.a].c;c[d.c]=c[d.c]===d.v?'':d.v}else return;draw()});
 function resumo(){const t=x=>tx(x)||'Não preenchi',j=a=>a.join(', ')||'Não preenchi',u=S.l.map((o,i)=>[o,i]).filter(([o])=>usada(o)),E=conta('Eu'),L=conta('Ela');
- return[...u.map(([o,i])=>[nm(i),['Tempo de resposta: '+t(o.tempo),'Eu ganho em: '+j(quem(o,'Eu')),'Ela ganha em: '+j(quem(o,'Ela')),'Post com mais alcance: '+t(o.reel),'Ela faz e eu não faço: '+t(o.faz)]]),
+ return[...u.map(([o,i])=>[nm(i),['Tempo de resposta: '+t(o.r.tempo),'Perguntou sobre o evento: '+t(o.r.perg),'Informações: '+t(o.r.menu),'Levou ao próximo passo: '+t(o.r.prox),...(o.r.deg==='Sim'?['Degustação: '+t([o.r.pago,o.r.ent,o.r.tam].filter(Boolean).join(', ')),'Apresentação: '+t(o.apr),'Sabores: '+t(o.sab),'Mensagem depois: '+t([o.r.pos,o.r.pos==='Sim'&&tx(o.post)].filter(Boolean).join(', ')),'Experiência: '+t(o.exp)]:['Degustação: '+(o.r.deg==='Não'?'não fiz':'Não preenchi')]),'O que eu posso fazer melhor: '+(brecha(o).join(' ')||'Não preenchi'),'Eu ganho em: '+j(quem(o,'Eu')),'Ela ganha em: '+j(quem(o,'Ela')),'Post com mais alcance: '+t(o.reel),'Ela faz e eu não faço: '+t(o.faz)]]),
  ['Meu próximo passo',['Só eu faço: '+t(S.difer),'Mostrar mais: '+(E.length?E[0][0]:'Não preenchi'),'Melhorar primeiro: '+(L.length?L[0][0]:'Não preenchi')]]]}
 $('pdf').onclick=async()=>{const av=$('aviso');
  if(!window.jspdf){av.textContent='O PDF não carregou. Confira a internet ou use o botão de copiar.';return}
