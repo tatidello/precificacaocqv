@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Você e a Concorrência</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--w:#5C1C24;--n:#F1DDD0;--g:#F0D3A0;--ink:#2E1215;--soft:#5F3D3F;--line:#DDBFAE}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#FBF3F0;color:var(--ink);font:17px/1.5 "Red Hat Text",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3,.big{font-family:"Red Hat Display",Arial,sans-serif}h1,h2{font-weight:900;line-height:1.08;text-wrap:balance}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #B8893B;outline-offset:2px}
+.wrap{max-width:680px;margin:auto;padding:0 20px}
+label,.q{display:block;font-weight:700;margin:26px 0 8px}
+small{color:var(--soft);font-size:15px;font-weight:400}
+input,textarea{width:100%;min-height:52px;padding:12px 14px;border:1.5px solid #C99F8B;border-radius:8px;background:#fff;font-size:17px}
+textarea{min-height:92px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:46px;padding:8px 16px;border:1.5px solid #C99F8B;border-radius:8px;background:#fff}
+button[aria-pressed=true]{background:var(--w)!important;color:#fff!important;border-color:var(--w)!important;font-weight:700}
+.main{display:block;width:100%;min-height:58px;border:0;border-radius:8px;background:var(--w);color:#fff;font-weight:800;font-size:18px;margin-top:32px}
+.card{background:var(--w);color:#fff;border-radius:12px;padding:24px;margin-top:28px}.card small{color:#F6E4DC}
+.big{overflow-wrap:break-word;font-size:42px;line-height:1.05;font-weight:900;color:var(--g)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+header{background:var(--w);color:#fff;padding:28px 0 26px}header h1{font-size:36px}header p{margin-top:8px;color:#F6E4DC}
+h2{font-size:28px;color:var(--w);margin-top:40px}h2+p{margin-top:10px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.seg button{min-height:46px;border:1.5px solid #C99F8B;border-radius:8px;background:#fff;padding:4px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c{padding:16px 0;border-top:1px solid var(--line)}.c p{font-weight:700;margin-bottom:10px}
+ol{margin:14px 0 0;padding-left:24px}ol li{margin-top:8px}ol li::marker{font-weight:800;color:var(--w)}
+.card p+small,.card small+p{margin-top:4px}.card small+p{margin-top:16px}
+</style></head><body>
+<header><div class="wrap"><h1>Você e a Concorrência</h1><p>Analise até três confeiteiras da sua região. Fica guardado neste celular.</p></div></header>
+<main class="wrap" style="padding-bottom:56px">
+<h2>Seja cliente por um dia</h2>
+<ol><li>Mande mensagem e marque quanto tempo ela leva para responder.</li><li>Leia o cardápio como quem vai comprar.</li><li>Espere para ver se ela volta a falar com você.</li><li>Se puder, compre a degustação e fotografe a embalagem.</li><li>Olhe os posts do último mês dela.</li></ol>
+<h2>O que você descobriu?</h2>
+<div class="seg" id="abas" style="margin-top:16px" role="group" aria-label="Concorrentes"></div>
+<label for="nome">Quem você está analisando?</label><input id="nome" placeholder="Nome ou perfil">
+<label for="tempo">Quanto tempo ela levou para responder?</label><input id="tempo" placeholder="Ex.: 2 horas">
+<div class="q">Em cada ponto, quem é melhor?</div><div id="comp"></div>
+<label for="reel">Qual post dela teve mais alcance?</label><input id="reel" placeholder="Ex.: reel do bolo de casamento">
+<label for="faz">O que ela faz que você não faz?</label><textarea id="faz"></textarea>
+<div class="card" id="oUma" aria-live="polite"></div>
+<h2>E você?</h2>
+<label for="difer" style="margin-top:14px">O que só você faz?</label><textarea id="difer"></textarea>
+<div class="card" id="oConc" aria-live="polite"></div>
+<button class="main" id="pdf">Salvar em PDF</button>
+<button class="main" id="copia" style="background:var(--n);color:var(--w);margin-top:12px">Copiar resumo para o WhatsApp</button>
+<p id="aviso" role="status" style="margin-top:14px;font-weight:600"></p>
+<button id="zera" style="border:0;background:none;text-decoration:underline;min-height:44px;margin-top:20px;color:var(--soft)">Apagar tudo e recomeçar</button>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='concorrencia2027';
+const C=['Responde rápido','Cardápio fácil de entender','Volta a falar depois do orçamento','Sabor','Embalagem e apresentação','Fotos e vídeos','Frequência de postagens','Mostra elogios de clientes'];
+const novo=()=>({a:0,difer:'',l:[0,1,2].map(()=>({c:{}}))});let S=novo();
+const load=o=>{if(o&&Array.isArray(o.l)&&o.l.length===3)S={...novo(),...o}};
+try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+$('abas').innerHTML=[0,1,2].map(i=>`<button data-a="${i}"></button>`).join('');
+$('comp').innerHTML=C.map((c,i)=>`<div class="c"><p>${c}</p><div class="seg" role="group" aria-label="${c}">${['Ela','Igual','Eu'].map(x=>`<button data-c="${i}" data-v="${x}">${x}</button>`).join('')}</div></div>`).join('');
+const put=(id,a)=>{const e=$(id);e.replaceChildren(...a.map(([t,c])=>{const p=document.createElement(c==='s'?'small':'p');if(c==='b')p.className='big';if(c==='s')p.style.display='block';p.textContent=t;return p}))};
+const tx=v=>(v||'').trim(),nm=i=>tx(S.l[i].nome)||`Concorrente ${i+1}`,usada=o=>['nome','tempo','reel','faz'].some(k=>tx(o[k]))||Object.values(o.c).some(Boolean);
+const quem=(o,q)=>C.filter((_,i)=>o.c[i]===q),conta=q=>C.map((c,i)=>[c,S.l.filter(o=>o.c[i]===q).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+function draw(){
+ const o=S.l[S.a],eu=quem(o,'Eu'),ela=quem(o,'Ela');
+ document.querySelectorAll('[data-a]').forEach((b,i)=>{b.textContent=nm(i).replace('Concorrente ','Nº ');b.setAttribute('aria-pressed',i===S.a)});
+ document.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',o.c[b.dataset.c]===b.dataset.v));
+ put('oUma',eu.length||ela.length?[['Você ganha em'],[eu.length?eu.join(', ')+'.':'Nenhum ponto marcado ainda.','s'],['Ela ganha em'],[ela.length?ela.join(', ')+'.':'Nenhum ponto marcado ainda.','s']]:[['Marque os pontos e veja onde você ganha.']]);
+ const E=conta('Eu'),L=conta('Ela'),q=S.l.filter(o=>Object.values(o.c).some(Boolean)).length;
+ put('oConc',q?[['Mostre mais'],[E.length?E.filter(x=>x[1]===E[0][1]).slice(0,3).map(x=>x[0]).join(', ')+'.':'Marque em que você é melhor.','s'],['Melhore primeiro'],[L.length?L[0][0]+(L[0][1]>1?`. ${L[0][1]} concorrentes estão na sua frente.`:'.'):'Nada urgente por aqui.','s'],['Não brigue no que ela é forte. Cresça no ponto fraco dela.']]:[['Seu resultado aparece aqui.']]);
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+}
+const CA=['nome','tempo','reel','faz'],fill=()=>{CA.forEach(k=>$(k).value=S.l[S.a][k]||'');$('difer').value=S.difer||''};
+document.addEventListener('input',e=>{const i=e.target.id;if(i==='difer')S.difer=e.target.value;else if(CA.includes(i))S.l[S.a][i]=e.target.value;draw()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.a){S.a=+d.a;fill()}else if(d.c){const c=S.l[S.a].c;c[d.c]=c[d.c]===d.v?'':d.v}else return;draw()});
+function resumo(){const t=x=>tx(x)||'Não preenchi',j=a=>a.join(', ')||'Não preenchi',u=S.l.map((o,i)=>[o,i]).filter(([o])=>usada(o)),E=conta('Eu'),L=conta('Ela');
+ return[...u.map(([o,i])=>[nm(i),['Tempo de resposta: '+t(o.tempo),'Eu ganho em: '+j(quem(o,'Eu')),'Ela ganha em: '+j(quem(o,'Ela')),'Post com mais alcance: '+t(o.reel),'Ela faz e eu não faço: '+t(o.faz)]]),
+ ['Meu próximo passo',['Só eu faço: '+t(S.difer),'Mostrar mais: '+(E.length?E[0][0]:'Não preenchi'),'Melhorar primeiro: '+(L.length?L[0][0]:'Não preenchi')]]]}
+$('pdf').onclick=async()=>{const av=$('aviso');
+ if(!window.jspdf){av.textContent='O PDF não carregou. Confira a internet ou use o botão de copiar.';return}
+ const d=new jspdf.jsPDF({unit:'mm',format:'a4'});let y=46;
+ d.setFillColor(92,28,36).rect(0,0,210,32,'F');d.setTextColor(255).setFont('helvetica','bold').setFontSize(22).text('Você e a Concorrência',18,20);
+ const line=(s,z,b,c)=>{d.setFont('helvetica',b?'bold':'normal').setFontSize(z).setTextColor(...c);d.splitTextToSize(s,174).forEach(l=>{if(y>282){d.addPage();y=20}d.text(l,18,y);y+=z*.48})};
+ resumo().forEach(([h,a])=>{if(y>262){d.addPage();y=20}line(h,15,1,[92,28,36]);y+=1.5;a.forEach(x=>{line(x,11.5,0,[46,18,21]);y+=1});y+=6});
+ try{if(window.claude?.use){const dl=await claude.use('downloads');if(!dl){av.textContent='Aqui o PDF não está disponível. Use o botão de copiar.';return}await dl.save({filename:'Você e a Concorrência.pdf',data:d.output('blob')})}else d.save('Você e a Concorrência.pdf');av.textContent='PDF pronto. Procure em Downloads ou Arquivos.'}catch(e){av.textContent='O PDF não foi salvo. Tente de novo ou copie o resumo.'}};
+$('copia').onclick=async()=>{const t='VOCÊ E A CONCORRÊNCIA\n\n'+resumo().map(([h,a])=>'*'+h+'*\n'+a.join('\n')).join('\n\n');try{await navigator.clipboard.writeText(t);$('aviso').textContent='Copiado. Cole no WhatsApp, em uma conversa com você mesma.'}catch(e){$('aviso').textContent='Seu celular não deixou copiar. Tente salvar em PDF.'}};
+let z=0;$('zera').onclick=()=>{if(!z){z=1;$('zera').textContent='Tem certeza? Toque de novo para apagar';setTimeout(()=>{z=0;$('zera').textContent='Apagar tudo e recomeçar'},4000);return}
+ S=novo();z=0;$('zera').textContent='Apagar tudo e recomeçar';fill();draw();scrollTo(0,0)};
+const start=o=>{load(o);fill();draw()},hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
