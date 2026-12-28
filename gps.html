@@ -33,14 +33,14 @@ button[aria-pressed=true]{background:var(--w)!important;color:#fff!important;bor
 header{background:var(--w);color:#fff;padding:28px 0 22px}
 header h1{font-size:36px}header p{margin-top:8px;color:#F6E4DC}
 nav{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--line)}
-nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0 6px}
+nav .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0 6px}
 nav button{position:relative;border:0;background:none;padding:12px 0 10px;font-size:13px;color:var(--soft);min-height:62px}
 nav button::before{content:"";display:block;width:18px;height:18px;margin:0 auto 5px;border-radius:50%;border:3px solid #C99F8B;background:#fff;position:relative;z-index:1}
 nav button+button::after{content:"";position:absolute;top:22px;right:calc(50% + 9px);width:calc(100% - 18px);height:3px;background:#C99F8B}
 nav button[aria-current=step]{color:var(--w);font-weight:800}nav button[aria-current=step]::before{background:#B8893B;border-color:var(--w)}
 section{padding:32px 0 56px}section h2{font-size:30px;color:var(--w)}section h2+p{margin-top:10px}
 </style>
-<header><div class="wrap"><h1>Meu GPS 2027</h1><p>Quatro paradas para planejar a sua confeitaria.</p></div></header>
+<header><div class="wrap"><h1>Meu GPS 2027</h1><p>Três paradas para planejar a sua confeitaria.</p></div></header>
 <nav aria-label="Paradas"><div class="wrap" id="nav"></div></nav>
 <main class="wrap">
 
@@ -55,25 +55,16 @@ section{padding:32px 0 56px}section h2{font-size:30px;color:var(--w)}section h2+
 </section>
 
 <section id="p1" hidden>
-<h2>Quanto você vendeu em 2026?</h2>
-<p>Não precisa ser exato. O mês que você não lembra, deixe em branco.</p>
-<style>#meses{display:grid;gap:8px;margin-top:24px}.m{display:grid;grid-template-columns:42px 118px 1fr;gap:10px;align-items:center}.m b{color:var(--w)}.m input{min-height:46px;padding:8px 10px}.bar{height:26px;border-radius:4px;background:var(--w);width:0;transition:width .25s}.bar.top{background:#B8893B}</style>
-<div id="meses"></div>
-<label for="camp">O que mais vendeu?</label><input id="camp" placeholder="Ex.: bem casado">
-<div class="card" id="oNum"></div>
-</section>
-
-<section id="p2" hidden>
 <h2>Qual é a sua meta?</h2>
 <p>A meta sai do seu chão, não do céu.</p>
 <label for="base">Quanto você vende por mês hoje?</label><input id="base" inputmode="numeric" data-money placeholder="R$ 3.000">
-<small id="oBase"></small>
+<small>Não sabe? Some o que vendeu em 2026 e divida por 12.</small>
 <div class="q">Quanto você quer crescer?</div><div class="chips" id="cresc"></div>
 <label for="tick">Valor médio de um pedido</label><input id="tick" inputmode="numeric" data-money placeholder="R$ 200">
 <div class="card" id="oMeta" aria-live="polite"></div>
 </section>
 
-<section id="p3" hidden>
+<section id="p2" hidden>
 <h2>Sua rota, mês a mês</h2>
 <p>No fim de cada mês, anote quanto vendeu e quanto gastou. O GPS recalcula os meses que faltam.</p>
 <div class="card" id="oRota" aria-live="polite"></div>
@@ -104,16 +95,15 @@ section{padding:32px 0 56px}section h2{font-size:30px;color:var(--w)}section h2+
 {
 const $=i=>document.getElementById(i),KEY='gps2027';
 const M=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'],ML=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-const P=['Negócio','Números','Meta','Rota'];
+const P=['Negócio','Meta','Rota'];
 const D=[[2,'Dia da Mulher, 08/03'],[2,'Páscoa, 28/03'],[4,'Dia das Mães, 09/05'],[5,'Dia dos Namorados, 12/06'],[7,'Dia dos Pais, 08/08'],[8,'Dia do Cliente, 15/09'],[9,'Dia das Crianças, 12/10'],[10,'Black Friday, 26/11'],[11,'Natal, 25/12']];
 const G=[[10,'Com calma'],[20,'Ideal'],[35,'Arrojada']];
 let S={f:{},one:{},many:{cli:[],como:[]},g:20,d:[],fol:[],mes:0,p:0};
-const load=o=>{if(o&&o.f)S={...S,...o,many:{cli:[],como:[],...o.many},p:Math.min(o.p||0,3)}};
+const load=o=>{if(o&&o.f)S={...S,...o,many:{cli:[],como:[],...o.many},p:Math.min(o.p||0,2)}};
 try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 const n=v=>+String(v||'').replace(/,\d*$/,'').replace(/\D/g,'')||0,has=i=>String(S.f[i]??'').trim()!=='';
 const R=v=>'R$ '+Math.round(v).toLocaleString('pt-BR');
 $('nav').innerHTML=P.map((t,i)=>`<button data-p="${i}">${t}</button>`).join('');
-$('meses').innerHTML=M.map((m,i)=>`<div class="m"><b>${m}</b><input id="v${i}" inputmode="numeric" data-money aria-label="Vendas em ${ML[i]} de 2026" placeholder="R$"><div class="bar" id="b${i}"></div></div>`).join('');
 $('cresc').innerHTML=G.map(g=>`<button data-g="${g[0]}">${g[1]}: ${g[0]}%</button>`).join('');
 $('datas').innerHTML=D.map((d,i)=>`<button data-d="${i}">${d[1]}</button>`).join('');
 const data=j=>{const[d,m]=D[j][1].match(/(\d\d)\/(\d\d)/).slice(1).map(Number);return new Date(2027,m-1,d)},nomeD=j=>D[j][1].split(',')[0];
@@ -122,19 +112,14 @@ $('ano').innerHTML=M.map((m,i)=>`<button data-mes="${i}">${m}</button>`).join(''
 document.querySelectorAll('[data-one],[data-many]').forEach(e=>{const k=e.dataset.one||e.dataset.many;e.innerHTML=e.textContent.split('|').map(t=>`<button data-k="${k}" data-t="${t}">${t}</button>`).join('')});
 
 function calc(){
- const v=M.map((_,i)=>n(S.f['v'+i])),ok=M.map((_,i)=>i).filter(i=>has('v'+i)),tot=v.reduce((a,b)=>a+b,0),med=ok.length?tot/ok.length:0;
- const ex=!has('base')&&!med,base=has('base')?n(S.f.base):med||3000,meta=base*(1+S.g/100),tick=n(S.f.tick)||200,mes=Math.ceil(meta/tick),sem=Math.ceil(mes/4);
+ const ex=!n(S.f.base),base=n(S.f.base)||3000,meta=base*(1+S.g/100),tick=n(S.f.tick)||200,mes=Math.ceil(meta/tick),sem=Math.ceil(mes/4);
  const ano=meta*12,feito=M.map((_,i)=>has('r'+i)),real=M.reduce((a,_,i)=>a+(feito[i]?n(S.f['r'+i]):0),0),ab=M.map((_,i)=>i).filter(i=>!feito[i]&&!S.fol.includes(i)),alvo=ab.length?Math.max(0,ano-real)/ab.length:0;
- return{v,ok,tot,med,ex,base,meta,tick,mes,sem,ano,feito,real,ab,alvo}
+ return{ex,base,meta,tick,mes,sem,ano,feito,real,ab,alvo}
 }
 const put=(id,a)=>{const e=$(id);e.replaceChildren(...a.map(([t,c])=>{const p=document.createElement(c==='s'?'small':'p');if(c==='b')p.className='big';if(c==='s')p.style.display='block';p.textContent=t;return p}))};
 const press=(q,f)=>document.querySelectorAll(q).forEach(b=>b.setAttribute('aria-pressed',f(b.dataset)));
 function draw(){
- const k=calc(),mx=Math.max(...k.v,1);
- k.v.forEach((x,i)=>{const b=$('b'+i);b.style.width=x/mx*100+'%';b.className='bar'+(x&&x===mx?' top':'')});
- if(k.ok.length){const s=[...k.ok].sort((a,b)=>k.v[b]-k.v[a]);put('oNum',[['Sua média por mês'],[R(k.med),'b'],[k.ok.length>1?`Melhor mês: ${ML[s[0]]}. Mais fraco: ${ML[s.at(-1)]}.`:'Preencha mais um mês para comparar.'],[`Total anotado: ${R(k.tot)} em ${k.ok.length} ${k.ok.length>1?'meses':'mês'}.`,'s']])}
- else put('oNum',[['Não anotou nada? Tudo bem.'],['Você começa a anotar em janeiro. Na próxima parada, use uma estimativa.','s']]);
- $('oBase').textContent=!has('base')&&k.med?`Deixe em branco para usar a sua média de 2026: ${R(k.med)}.`:'';
+ const k=calc();
  const o=[];if(k.ex)o.push(['Exemplo com R$ 3.000 por mês','s']);
  o.push(['Sua meta por mês'],[R(k.meta),'b'],[`São ${k.mes} pedidos no mês, cerca de ${k.sem} por semana.`],[`Por dia útil: ${R(k.meta/20)}.`,'s']);
  if(!k.ex)o.push(['Cabe na sua rotina? Se não, aumente o valor do pedido, busque ajuda ou escolha uma meta menor.']);
@@ -153,7 +138,7 @@ function draw(){
  $('fol').setAttribute('aria-pressed',f);$('fol').textContent=f?'Voltar a trabalhar neste mês':'Vou folgar o mês inteiro';
  press('[data-k]',d=>S.many[d.k]?S.many[d.k].includes(d.t):S.one[d.k]===d.t);press('[data-g]',d=>+d.g===S.g);press('[data-d]',d=>S.d.includes(+d.d));
  P.forEach((_,i)=>{$('p'+i).hidden=i!==S.p});document.querySelectorAll('[data-p]').forEach((b,i)=>i===S.p?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
- $('prox').hidden=S.p===3;$('prox').textContent='Próxima parada: '+(['números','meta','rota'][S.p]||'');
+ $('prox').hidden=S.p===2;$('prox').textContent='Próxima parada: '+(['meta','rota'][S.p]||'');
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 }
 const chave=i=>i==='vend'?'r'+S.mes:i==='gast'?'g'+S.mes:i;
@@ -170,7 +155,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.id==='fol')S.fol=tog(S.fol,S.mes);else return;draw()});
 function resumo(){const k=calc(),f=S.f,t=x=>x||'Não preenchi';
  return[['Minha confeitaria em 2027',['Trabalho: '+t([S.one.onde,S.one.quem].filter(Boolean).join(', ')),'Clientes: '+t(S.many.cli.join(', ')),'Como vendo: '+t(S.many.como.join(', ')),'Produtos: '+t(f.prod)]],
- ['Meu 2026',[k.ok.length?`Média por mês: ${R(k.med)}. Total anotado: ${R(k.tot)}`:'Começo a anotar em janeiro','Mais vendido: '+t(f.camp)]],
  ['Minha meta',k.ex?['Não preenchi']:[`${R(k.meta)} por mês (crescer ${S.g}%)`,`${k.mes} pedidos por mês, cerca de ${k.sem} por semana, com valor médio de ${R(k.tick)}`]],
  ['Minha rota 2027',k.ex?['Preencha a meta para ver a rota']:[`Meta do ano: ${R(k.ano)}`,...S.d.map(j=>`${nomeD(j)}: ${dm(data(j))}, divulgar a partir de ${dm(antes(j))}`),...M.map((_,i)=>{const v=n(f['r'+i]),g=n(f['g'+i]);return`${ML[i]}: `+[k.feito[i]?`vendi ${R(v)}`:S.fol.includes(i)?'mês de folga':`meta ${R(k.alvo)}`,has('g'+i)&&`gastei ${R(g)}`,k.feito[i]&&has('g'+i)&&(v>=g?`sobrou ${R(v-g)}`:`faltou ${R(g-v)}`)].filter(Boolean).join(', ')})]]]}
 $('pdf').onclick=async()=>{const av=$('aviso');
