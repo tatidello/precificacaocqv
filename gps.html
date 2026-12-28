@@ -52,7 +52,6 @@ section{padding:32px 0 56px}section h2{font-size:30px;color:var(--w)}section h2+
 <div class="q">Quem você quer atender? <small>Pode marcar mais de uma.</small></div><div class="chips" data-many="cli">Aniversários|Casamentos|Batizados e chás|Empresas|Presentes</div>
 <div class="q">Como você quer vender? <small>Pode marcar mais de uma.</small></div><div class="chips" data-many="como">Encomenda|Pronta entrega|Delivery</div>
 <label for="prod">O que você quer vender?</label><input id="prod" placeholder="Ex.: bem casado e brownie">
-<label for="cap">Quantos pedidos você dá conta por semana?</label><input id="cap" inputmode="numeric" placeholder="5">
 </section>
 
 <section id="p1" hidden>
@@ -125,9 +124,9 @@ document.querySelectorAll('[data-one],[data-many]').forEach(e=>{const k=e.datase
 
 function calc(){
  const v=M.map((_,i)=>n(S.f['v'+i])),ok=M.map((_,i)=>i).filter(i=>has('v'+i)),tot=v.reduce((a,b)=>a+b,0),med=ok.length?tot/ok.length:0;
- const ex=!has('base')&&!med,base=has('base')?n(S.f.base):med||3000,meta=base*(1+S.g/100),tick=n(S.f.tick)||200,cap=n(S.f.cap),mes=Math.ceil(meta/tick),sem=Math.ceil(mes/4);
+ const ex=!has('base')&&!med,base=has('base')?n(S.f.base):med||3000,meta=base*(1+S.g/100),tick=n(S.f.tick)||200,mes=Math.ceil(meta/tick),sem=Math.ceil(mes/4);
  const ano=meta*12,feito=M.map((_,i)=>has('r'+i)),real=M.reduce((a,_,i)=>a+(feito[i]?n(S.f['r'+i]):0),0),ab=M.map((_,i)=>i).filter(i=>!feito[i]&&!S.fol.includes(i)),alvo=ab.length?Math.max(0,ano-real)/ab.length:0;
- return{v,ok,tot,med,ex,base,meta,tick,cap,mes,sem,ano,feito,real,ab,alvo}
+ return{v,ok,tot,med,ex,base,meta,tick,mes,sem,ano,feito,real,ab,alvo}
 }
 const put=(id,a)=>{const e=$(id);e.replaceChildren(...a.map(([t,c])=>{const p=document.createElement(c==='s'?'small':'p');if(c==='b')p.className='big';if(c==='s')p.style.display='block';p.textContent=t;return p}))};
 const press=(q,f)=>document.querySelectorAll(q).forEach(b=>b.setAttribute('aria-pressed',f(b.dataset)));
@@ -139,7 +138,7 @@ function draw(){
  $('oBase').textContent=!has('base')&&k.med?`Deixe em branco para usar a sua média de 2026: ${R(k.med)}.`:'';
  const o=[];if(k.ex)o.push(['Exemplo com R$ 3.000 por mês','s']);
  o.push(['Sua meta por mês'],[R(k.meta),'b'],[`São ${k.mes} pedidos no mês, cerca de ${k.sem} por semana.`],[`Por dia útil: ${R(k.meta/20)}.`,'s']);
- if(k.cap)o.push([k.sem<=k.cap?'Cabe na sua semana.':`Passa do que você dá conta (${k.cap}). Aumente o valor do pedido, busque ajuda ou escolha uma meta menor.`]);
+ if(!k.ex)o.push(['Cabe na sua rotina? Se não, aumente o valor do pedido, busque ajuda ou escolha uma meta menor.']);
  put('oMeta',o);
  $('oDatas').textContent=`${S.d.length} de 3`;
  const falta=Math.max(0,k.ano-k.real);
@@ -171,7 +170,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.mes)S.mes=+d.mes;
  else if(b.id==='fol')S.fol=tog(S.fol,S.mes);else return;draw()});
 function resumo(){const k=calc(),f=S.f,t=x=>x||'Não preenchi';
- return[['Minha confeitaria em 2027',['Trabalho: '+t([S.one.onde,S.one.quem].filter(Boolean).join(', ')),'Clientes: '+t(S.many.cli.join(', ')),'Como vendo: '+t(S.many.como.join(', ')),'Produtos: '+t(f.prod),'Dou conta de: '+(n(f.cap)?`${n(f.cap)} pedidos por semana`:'Não preenchi')]],
+ return[['Minha confeitaria em 2027',['Trabalho: '+t([S.one.onde,S.one.quem].filter(Boolean).join(', ')),'Clientes: '+t(S.many.cli.join(', ')),'Como vendo: '+t(S.many.como.join(', ')),'Produtos: '+t(f.prod)]],
  ['Meu 2026',[k.ok.length?`Média por mês: ${R(k.med)}. Total anotado: ${R(k.tot)}`:'Começo a anotar em janeiro','Mais vendido: '+t(f.camp)]],
  ['Minha meta',k.ex?['Não preenchi']:[`${R(k.meta)} por mês (crescer ${S.g}%)`,`${k.mes} pedidos por mês, cerca de ${k.sem} por semana, com valor médio de ${R(k.tick)}`]],
  ['Minha rota 2027',k.ex?['Preencha a meta para ver a rota']:[`Meta do ano: ${R(k.ano)}`,...S.d.map(j=>`${nomeD(j)}: ${dm(data(j))}, divulgar a partir de ${dm(antes(j))}`),...M.map((_,i)=>{const v=n(f['r'+i]),g=n(f['g'+i]);return`${ML[i]}: `+[k.feito[i]?`vendi ${R(v)}`:S.fol.includes(i)?'mês de folga':`meta ${R(k.alvo)}`,has('g'+i)&&`gastei ${R(g)}`,k.feito[i]&&has('g'+i)&&(v>=g?`sobrou ${R(v-g)}`:`faltou ${R(g-v)}`)].filter(Boolean).join(', ')})]]]}
